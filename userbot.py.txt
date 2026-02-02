@@ -1,0 +1,40 @@
+from pyrogram import Client, filters
+import json
+import os
+
+API_ID = int(os.environ.get("API_ID"))
+API_HASH = os.environ.get("API_HASH")
+PHONE = os.environ.get("PHONE")
+SESSION_NAME = "userbot_session"
+
+LINK_FILE = "links.json"
+
+def load_json(file):
+    try:
+        with open(file, "r") as f:
+            return json.load(f)
+    except:
+        return []
+
+def save_json(file, data):
+    with open(file, "w") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+app = Client(SESSION_NAME, api_id=API_ID, api_hash=API_HASH, phone_number=PHONE)
+
+@app.on_message(filters.private & filters.text)
+async def handle_command(client, message):
+    text = message.text.strip()
+    if text.startswith("ذخیره "):
+        link = text.replace("ذخیره ", "").strip()
+        links = load_json(LINK_FILE)
+        links.append(link)
+        save_json(LINK_FILE, links)
+        await message.reply("✅ لینک ذخیره شد")
+    elif text == "لینک‌ها":
+        links = load_json(LINK_FILE)
+        await message.reply("\n".join(links) if links else "❌ لینکی ذخیره نشده")
+    elif text.lower() == "پینگ":
+        await message.reply("✅ ربات آنلاین است")
+
+app.run()
